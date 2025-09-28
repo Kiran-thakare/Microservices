@@ -1,0 +1,159 @@
+#spring:
+#  cloud:
+#    gateway:
+#      routes:
+#        - id: product-service-route
+#          uri: http://localhost:8081
+#          predicates:
+#            - Path=/products/**, /categories/**
+#          filters:
+#            - name: RequestRateLimiter
+#              args:
+#                key-resolver: "#{@productServiceKeyResolver}"
+#                redis-rate-limiter.replenishRate: 2
+#                redis-rate-limiter.burstCapacity: 2
+#
+#
+#        - id: order-service-route
+#          uri: http://localhost:8082
+#          predicates:
+#            - Path=/orders/**
+#
+#        - id: payment-service-route
+#          uri: http://localhost:8083
+#          predicates:
+#            - Path=/payment/**
+
+#spring:
+#  cloud:
+#    gateway:
+#      server:
+#        webflux:
+#          routes:
+#            - id: product-service-route
+#              uri: http://localhost:8081
+#              predicates:
+#                - Path=/products/**, /categories/**
+#              filters:
+#                - name: RequestRateLimiter
+#                  args:
+#                    key-resolver: "#{@ipKeyResolver}"
+#                    redis-rate-limiter.replenishRate: 2
+#                    redis-rate-limiter.burstCapacity: 2
+#                - name: CircuitBreaker
+#                  args:
+#                    name: productServiceCircuitBreaker
+#                    fallbackUri: forward:/fallback/product
+#
+#            - id: order-service-route
+#              uri: http://localhost:8082
+#              predicates:
+#                - Path=/orders/**
+#
+#            - id: payment-service-route
+#              uri: http://localhost:8083
+#              predicates:
+#                - Path=/payment/**
+
+#
+
+#spring:
+#  cloud:
+#    gateway:
+#      server:
+#        webflux:
+#          discovery:
+#            locator:
+#              enabled: true
+#              lower-case-service-id: true
+#          routes:
+#            - id: product-service-route
+#              uri: lb://ProductService
+#              predicates:
+#                - Path=/products/**, /categories/**
+#              filters:
+#                - name: RequestRateLimiter
+#                  args:
+#                    key-resolver: "#{@ipKeyResolver}"
+#                    redis-rate-limiter.replenishRate: 2
+#                    redis-rate-limiter.burstCapacity: 2
+#                - name: CircuitBreaker
+#                  args:
+#                    name: productServiceCircuitBreaker
+#                    fallbackUri: forward:/fallback/product
+#
+#            - id: order-service-route
+#              uri: http://localhost:8082
+#              predicates:
+#                - Path=/orders/**
+#              filters:
+#                - name: CircuitBreaker
+#                  args:
+#                    name: orderServiceCircuitBreaker
+#                    fallbackUri: forward:/fallback/order
+#
+#            - id: payment-service-route
+#              uri: http://localhost:8083
+#              predicates:
+#                - Path=/payment/**
+#              filters:
+#                - name: CircuitBreaker
+#                  args:
+#                    name: paymentServiceCircuitBreaker
+#                    fallbackUri: forward:/fallback/payment
+#
+#eureka:
+#  client:
+#    service-url:
+#      defaultZone: http://localhost:8761/eureka/
+
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
+          routes:
+            - id: product-service-route
+              uri: lb://ProductServices
+              predicates:
+                - Path=/products/**, /categories/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: 2
+                    redis-rate-limiter.burstCapacity: 2
+                - name: CircuitBreaker
+                  args:
+                    name: productServiceCircuitBreaker
+                    fallbackUri: forward:/fallback/product
+
+            - id: order-service-route
+              uri: lb://OrderServices
+              predicates:
+                - Path=/orders/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: orderServiceCircuitBreaker
+                    fallbackUri: forward:/fallback/order
+
+            - id: payment-service-route
+              uri: lb://PaymentService
+              predicates:
+                - Path=/payment/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: paymentServiceCircuitBreaker
+                    fallbackUri: forward:/fallback/payment
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
